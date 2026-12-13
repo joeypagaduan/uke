@@ -69,7 +69,10 @@ export class WaitSession {
   ) {}
 
   start() {
+    // Audio input is unreliable for a moment after the mic switches on.
+    const ignoreUntil = audio.context().currentTime + 0.6;
     this.unsub = audio.onOnset((o) => {
+      if (o.time < ignoreUntil) return;
       // One pluck can re-trigger as it rings; don't judge that echo against the next note.
       if (this.busy || o.time - this.lastHit < 0.25) return;
       this.busy = true;

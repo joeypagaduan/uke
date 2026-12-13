@@ -213,7 +213,7 @@ export function songView(root: HTMLElement, params: string[]) {
           if (j.ok) {
             evEls.get(id)?.forEach((el) => el.classList.add('done'));
             setFeedback('✓', 'good');
-          } else setFeedback(j.heard ? `Heard ${j.heard} — try again` : 'Not quite — try again', 'bad');
+          } else setFeedback(j.heard && j.heard !== 'not quite' ? `Heard ${j.heard} — try again` : 'Not quite — try again', 'bad');
         },
         onAdvance(i) {
           state.index = i;

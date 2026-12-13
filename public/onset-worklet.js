@@ -11,6 +11,7 @@ class OnsetProcessor extends AudioWorkletProcessor {
     this.minGap = 0.06;
     this.levelAcc = 0;
     this.levelN = 0;
+    this.started = -1; // first block time; the envelopes need a moment to learn the noise floor
     this.port.onmessage = (e) => {
       const { sensitivity } = e.data; // 1 (deaf) .. 10 (twitchy)
       if (sensitivity) {
@@ -38,7 +39,9 @@ class OnsetProcessor extends AudioWorkletProcessor {
     const slowPrev = this.slow;
     this.slow += (e - this.slow) * Math.min(1, blockSec / 0.15);
 
+    if (this.started < 0) this.started = currentTime;
     if (
+      currentTime - this.started > 0.25 &&
       this.fast > this.floor &&
       this.fast > slowPrev * this.ratio &&
       currentTime - this.lastOnset > this.minGap
